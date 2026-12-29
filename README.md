@@ -38,7 +38,7 @@ An app uses it as `useUnit(sensor, { port: "A" })`, then `sensor.level()`. In th
 
 ## Work on it
 
-`@pocketjs/targets` with the unit drivers has to lie beside this folder, as `../pocket-targets-units`.
+The unit drivers live in [pocket-targets](https://github.com/pocket-nexus/pocket-targets), pinned to a commit in `package.json`.
 
 ```sh
 bun install
@@ -49,6 +49,8 @@ bun tests/page.ts           # the built site, with a real mouse in Chrome
 bun tools/lab.ts cores3 unit-env-iii unit-fan --shot out.png
 bunx wrangler deploy
 ```
+
+The site builds without firmware too; then "Put it on a real one" has nothing to write. `bun tools/firmware.ts` builds the runtimes, and needs ESP-IDF 6 and Espressif's Rust toolchain. The built ones are attached to the [releases](https://github.com/pocket-nexus/pocket-toybox/releases): unpack them into `.build/firmware`.
 
 | Folder | |
 |---|---|

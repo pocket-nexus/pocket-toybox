@@ -15,7 +15,7 @@
         "@codemirror/view": "^6.44.5",
         "@lezer/highlight": "^1.2.5",
         "@pocketjs/framework": "0.18.0",
-        "@pocketjs/targets": "file:../pocket-targets-units",
+        "@pocketjs/targets": "github:pocket-nexus/pocket-targets#e655d48599e6b0f42f32dfe1577005d9bda5cc46",
         "codemirror": "^6.0.2",
         "esptool-js": "^0.7.1",
         "fflate": "^0.8.4",
@@ -200,7 +200,7 @@
 
     "@pocketjs/framework": ["@pocketjs/framework@0.18.0", "", { "dependencies": { "@babel/core": "7.29.7", "@babel/preset-typescript": "7.29.7", "@solid-primitives/keyed": "1.5.3", "@volar/typescript": "2.4.28", "@vue-jsx-vapor/runtime": "3.2.19", "@vue/compiler-dom": "3.6.0-rc.1", "@vue/compiler-sfc": "3.6.0-rc.1", "@vue/compiler-vapor": "3.6.0-rc.1", "@vue/language-core": "3.3.11", "babel-plugin-jsx-dom-expressions": "0.40.7", "babel-preset-solid": "1.9.12", "opentype.js": "1.3.5", "solid-js": "1.9.14", "typescript": "5.9.3", "vue": "3.6.0-rc.1", "vue-jsx-vapor": "3.2.19" } }, "sha512-dsayb1iPVqbK5hJH3UjKqaUja3DCON8jw3KBjc9x6VCj7Lmi+vSe9Liozd14Y7L4Ci7RdL68nIHjnhdiT/+UjA=="],
 
-    "@pocketjs/targets": ["@pocketjs/targets@file:../pocket-targets-units", { "devDependencies": { "@pocketjs/framework": "0.18.0", "@types/bun": "^1.5.0", "typescript": "^5.9.3" }, "peerDependencies": { "@pocketjs/framework": ">=0.18.0" }, "optionalPeers": ["@pocketjs/framework"], "bin": { "pocket-targets-sync": "tools/sync.ts" } }],
+    "@pocketjs/targets": ["@pocketjs/targets@github:pocket-nexus/pocket-targets#e655d48", { "peerDependencies": { "@pocketjs/framework": ">=0.18.0" }, "optionalPeers": ["@pocketjs/framework"], "bin": { "pocket-targets-sync": "tools/sync.ts" } }, "pocket-nexus-pocket-targets-e655d48", "sha512-SG0p1y+u52BFilpqnQnGG2Ky32BLCrFkK/CUD1v1OGxxgZ8y1wwURTlImFL6e1e7dvmQYI84XuXCkoKs4PFwXQ=="],
 
     "@puppeteer/browsers": ["@puppeteer/browsers@3.3.3", "", { "dependencies": { "modern-tar": "^0.8.7", "yargs": "^18.0.0" }, "peerDependencies": { "proxy-agent": ">=8.0.1", "yauzl": "^2.10.0 || ^3.4.0" }, "optionalPeers": ["proxy-agent", "yauzl"], "bin": { "browsers": "lib/main-cli.js" } }, "sha512-Spnk3z9f0kdpv2MDtrYKLBgfiOHZS8VpoSPUMRtvNSByTR6cwZqNoQkHebwKTfFiKhzYrFJs4TvEnegFjGAf2g=="],
 

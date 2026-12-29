@@ -15,7 +15,7 @@
     "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.5",
     "@pocketjs/framework": "0.18.0",
-    "@pocketjs/targets": "file:../pocket-targets-units",
+    "@pocketjs/targets": "github:pocket-nexus/pocket-targets#e655d48599e6b0f42f32dfe1577005d9bda5cc46",
     "codemirror": "^6.0.2",
     "esptool-js": "^0.7.1",
     "fflate": "^0.8.4",
