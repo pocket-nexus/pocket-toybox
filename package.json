@@ -38,6 +38,6 @@
     "build": "bun tools/build.ts",
     "serve": "bun tools/serve.ts",
     "typecheck": "tsc -p .",
-    "test": "bun test tests"
+    "test": "bun test --parallel tests"
   }
 }

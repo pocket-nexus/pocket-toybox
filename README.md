@@ -16,7 +16,7 @@ Every board runs real [PocketJS](https://pocketjs.dev). Every part has a driver 
 | 37 boards, 25 units, 2 bases | on the shelf, to scale |
 | 37 boards | run PocketJS in the browser |
 | 25 units | have a driver and a simulated chip |
-| Tab5, StopWatch, StickS3, CoreS3, CoreS3 SE, CoreS3 Lite, AtomS3R | take a gadget over USB (Chrome or Edge). Tested against simulated chips and an emulator, **not yet on hardware** |
+| Tab5, StopWatch, StickS3, CoreS3, CoreS3 SE, CoreS3 Lite, AtomS3R | take a gadget over USB (Chrome or Edge). Drivers tested against simulated chips, the StickS3 runtime in an emulator, the others only compiled. **Nothing has run on hardware yet** |
 | the other 30 boards | simulated only: without PSRAM they cannot hold the JavaScript engine, or nobody has written their runtime yet |
 
 ## A driver

@@ -1,6 +1,6 @@
-/* QEMU's ESP32-S3 has no ADC: its "done" never comes, and ESP-IDF waits for it
- * without a limit, already in a constructor before app_main. These two stand
- * in for the converter: every reading is half of the range. */
+/* What QEMU's ESP32-S3 lacks and ESP-IDF waits for without a limit, already
+ * before app_main: the "done" of the ADC (every reading here is half of the
+ * range) and of the calibration of the PLL that feeds the USB interface. */
 #include "hal/adc_hal_common.h"
 #include "hal/adc_oneshot_hal.h"
 
@@ -21,3 +21,6 @@ bool __wrap_adc_oneshot_hal_convert(adc_oneshot_hal_ctx_t *hal, int *out_raw) {
   *out_raw = 2048;
   return true;
 }
+
+void __wrap_rtc_clk_bbpll_add_consumer(void);
+void __wrap_rtc_clk_bbpll_add_consumer(void) {}

@@ -80,7 +80,8 @@ async function image(change: (source: string) => string) {
 }
 /** What firmware/qemu/app/ports.ts found. What QEMU has no model for is printed and not judged. */
 function checkPorts(b: Record<string, any>) {
-  const same = (what: string, value: unknown, more = "") => check(`pocketBus: ${what}${more}`, Bun.deepEquals(b[what]?.ok ?? b[what]?.status ?? b[what], value), JSON.stringify(b[what]));
+  const got = (r: any) => (r && typeof r === "object" && "ok" in r ? r.ok : r?.status ?? r);  // null is an answer too
+  const same = (what: string, value: unknown) => check(`pocketBus: ${what}`, Bun.deepEquals(got(b[what]), value), JSON.stringify(b[what]));
   const all = ["i2c", "gpio", "adc", "pwm", "pixels"]; same("ports", [{ name: "A", yellow: all, white: all }]);
   same("refused", { port: -3, op: -4, big: -4 }); same("thrown", "TypeError");
   same("high", true); same("low", false); same("order", [true, false, true]); same("busy", { done: 32, busy: 8 });

@@ -44,7 +44,7 @@ function About() {
     <header><h2>What is this?</h2><button class="card-x" aria-label="Close" onClick={() => setState("panel", "")}>×</button></header>
     <p>A shelf with 64 M5Stack products and a table to build on. Take a board, plug parts into it, and it runs.</p>
     <p>Every board here runs real <a href="https://pocketjs.dev">PocketJS</a>. Every part has a driver in TypeScript, and that driver sends the bytes it would send to the real chip. On the other end of the wire sits a model of the chip, written from its data sheet. Open the bench to read the drivers, change them, and watch the wires.</p>
-    <p>StickS3, CoreS3, Tab5, StopWatch and AtomS3R take what you built over USB. The other boards are simulated only.</p>
+    <p>StickS3, CoreS3, Tab5, StopWatch and AtomS3R can take what you built over USB, though nobody has tried it on a real one yet. The other boards are simulated only.</p>
     <p class="fine">Shells © M5Stack (MIT). Colours and extra parts of the models by sin1's studio, electronic-parts-3d (MIT). Made by Pocket Nexus, and not affiliated with M5Stack. Names of products belong to their makers. <a href="https://x.com/sin1west/status/2137547298523750582" target="_blank" rel="noreferrer">Where the models come from</a></p>
   </section></div>;
 }
