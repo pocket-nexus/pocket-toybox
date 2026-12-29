@@ -1,0 +1,65 @@
+{
+  "tab5": {
+    "version": "46d6a8f54792",
+    "files": {
+      "manifest.json": "59c5d3de7e344c6d6f044343b4dc997ef3d987772af6325d221a07f86cb6d724",
+      "bootloader.bin": "46b6c87daae0f719d2889d58ffd50db15cc92e02f5bc7483919aa715487ef804",
+      "partitions.bin": "63616923e886ae4688a56948a4c4ffdcfefdf4c301df641076629226c42ecc58",
+      "runtime.bin": "072b5ccf0ccaebb221ba53fe3038dc6e56096134b73d425e2d6325e394d442cd"
+    }
+  },
+  "stopwatch": {
+    "version": "af49342f04b8",
+    "files": {
+      "manifest.json": "50ec73602791e9fb302c81557b28131f00d3cfe856cd1b66a2d13f99d445092e",
+      "bootloader.bin": "5ea0d9a7209a673f9ed57b48892a40c9d0f0e11910bd446257041979d2b9dd86",
+      "partitions.bin": "c785666be66f33c63a4a722f00ec8c0e6915d7ae3605f6ca538ee389df1b129e",
+      "runtime.bin": "ce57422e6e8fd757f57aec892eb6d38d44e8d75f1ca73672fd2a58b11b048b47"
+    }
+  },
+  "sticks3": {
+    "version": "a06e54759611",
+    "files": {
+      "manifest.json": "0ffaa5a9925232df82b33a993cff622ca0133bdbbe3a208b56839365ec6a6351",
+      "bootloader.bin": "4bdfaba9924e2a7f3bc23f3bf9a3b57bb896640bbe575f24e738a9cb202d7124",
+      "partitions.bin": "685547f74bb95b12f30cf21a0f63c69e692eeedd705dc735c5d177a8e1bc645a",
+      "runtime.bin": "3d67d3350e5a74ed7d250bcadda8f6bcc800c09f05740b05d8e6e576756aadb4"
+    }
+  },
+  "cores3": {
+    "version": "cd404442d135",
+    "files": {
+      "manifest.json": "e22a501844e8b8641bc0d240848c9a38537dbc853caf6bb3bff7468ab4e93a30",
+      "bootloader.bin": "03ea70d7e3b734d2cbfe5d5f48578a3b016cf903e4f881ea4d0cada292eda5ad",
+      "partitions.bin": "c785666be66f33c63a4a722f00ec8c0e6915d7ae3605f6ca538ee389df1b129e",
+      "runtime.bin": "65fcee46c04c25c43d92761086d1baeb5074e9bfb750158b9169ecf857b77e4e"
+    }
+  },
+  "cores3-se": {
+    "version": "b2cc79d7751b",
+    "files": {
+      "manifest.json": "c6283d194ef5af8a434757676d9ac1da6c91fa8523a24d9ed69c70ad08fd8149",
+      "bootloader.bin": "03ea70d7e3b734d2cbfe5d5f48578a3b016cf903e4f881ea4d0cada292eda5ad",
+      "partitions.bin": "c785666be66f33c63a4a722f00ec8c0e6915d7ae3605f6ca538ee389df1b129e",
+      "runtime.bin": "481347fc7e7506573268104ffa121b114a6b9f5f5ce5c44531546af2bf3ce454"
+    }
+  },
+  "cores3-lite": {
+    "version": "a7a819f1a768",
+    "files": {
+      "manifest.json": "1f71d0b533c055920f80fc4af0cd077b896c08b6234499fec50b62306fb4db15",
+      "bootloader.bin": "03ea70d7e3b734d2cbfe5d5f48578a3b016cf903e4f881ea4d0cada292eda5ad",
+      "partitions.bin": "c785666be66f33c63a4a722f00ec8c0e6915d7ae3605f6ca538ee389df1b129e",
+      "runtime.bin": "3097fcbe995dbb6ef87880d6e6a6caf443daaadc203314f02474f9e39015a6c0"
+    }
+  },
+  "atoms3r": {
+    "version": "0c48f8797066",
+    "files": {
+      "manifest.json": "003e17bad449ab883395b2c150c97a1e847c53ccf031899f22fa343f9c552124",
+      "bootloader.bin": "4bdfaba9924e2a7f3bc23f3bf9a3b57bb896640bbe575f24e738a9cb202d7124",
+      "partitions.bin": "685547f74bb95b12f30cf21a0f63c69e692eeedd705dc735c5d177a8e1bc645a",
+      "runtime.bin": "2dcaa1a3ddf800533279c632011d7e170ed566b77d312bbc1e9f3982be55b179"
+    }
+  }
+}
