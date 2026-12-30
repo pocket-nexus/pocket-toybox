@@ -1,7 +1,7 @@
 // What stands on the table: boards with a live screen, units that move and light up, and the toys that change the air round them.
 import * as THREE from "three";
 import { product, type Product } from "../catalog/products.ts";
-import { SPOTS, WHEEL, type Rect } from "../catalog/shapes.ts";
+import { SPOTS, STANDS, WHEEL, type Rect, type Stand } from "../catalog/shapes.ts";
 import type { Picture, Shown } from "../sim/contract.ts";
 import { box, paint, INK } from "./scenery.ts";
 import { makeModel, MM, pivot, type Model } from "./models.ts";
@@ -38,18 +38,29 @@ export type Handle = { kind: "body" } | { kind: "screen" } | { kind: "key"; key:
 export class Thing {
   readonly root = new THREE.Group(); readonly model: Model; readonly product: Product; readonly tilt = new THREE.Group(); readonly grabs: THREE.Object3D[] = []; readonly half: [number, number]; readonly height: number; panel?: Panel; dots?: THREE.InstancedMesh;
   private readonly lights: THREE.Mesh[] = []; private pool?: THREE.Mesh; private readonly turns: Record<string, THREE.Group> = {}; private readonly presses: Record<string, { mesh: THREE.Object3D[]; z: number; down: boolean; depth: number }> = {};
-  private spin = 0; private spinner?: THREE.Object3D; private spinAxis: "z" | "x" = "z"; private arms: THREE.Object3D[] = []; private bulb?: THREE.Mesh; private rings: THREE.Mesh[] = []; private tone = 0; private stick: [number, number] = [0, 0]; private want: number[] = []; lifted = 0; hop = 0; goal = { x: 0, z: 0, turn: 0 }; live = true;
+  private spin = 0; private spinner?: THREE.Object3D; private spinAxis: "z" | "x" = "z"; private arms: THREE.Object3D[] = []; private bulb?: THREE.Mesh; private rings: THREE.Mesh[] = []; private tone = 0; private stick: [number, number] = [0, 0]; private want: number[] = []; lifted = 0; hop = 0; goal = { x: 0, z: 0, turn: 0 }; live = true; /** how it rests: leaning back (radians), and raised */ private lean = 0; private raised = 0; private readonly seat = new THREE.Group();
   constructor(id: string, readonly ref: { gadget?: string; part?: string; loose?: string }) {
     this.product = product(id); this.model = makeModel(id); const b = this.model.box, cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2; this.half = [((b[3] - b[0]) / 2) * MM, ((b[4] - b[1]) / 2) * MM]; this.height = b[5] * MM;
-    this.tilt.rotation.x = -Math.PI / 2; this.model.root.position.set(-cx * MM, -cy * MM, 0); this.tilt.add(this.model.root); this.root.add(this.tilt); const inside = this.model.root, m = this.model.live;
+    this.tilt.rotation.x = -Math.PI / 2; this.model.root.position.set(-cx * MM, -cy * MM, 0); this.tilt.add(this.model.root); this.root.add(this.tilt, this.seat); const inside = this.model.root, m = this.model.live;
     const body = new THREE.Mesh(new THREE.BoxGeometry(b[3] * MM - b[0] * MM, b[4] * MM - b[1] * MM, this.height), clear); body.position.set(cx * MM, cy * MM, this.height / 2); inside.add(body); this.grab(body, { kind: "body" });
     const kind = this.product.host?.screen.kind, s = this.model.screen;
     if (s && kind !== "matrix") { this.panel = new Panel(s, kind === "eink"); inside.add(this.panel.mesh); if (this.product.host) this.grab(this.panel.mesh, { kind: "screen" }); }
     if (kind === "matrix") { this.dots = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.21, 0.21), new THREE.MeshBasicMaterial({ toneMapped: false }), 25); const o = new THREE.Matrix4(); for (let i = 0; i < 25; i++) { o.makeTranslation(((i % 5) - 2) * 0.35, (2 - Math.floor(i / 5)) * 0.35, 1.315); this.dots.setMatrixAt(i, o); this.dots.setColorAt(i, new THREE.Color("#c9c7bd")); } inside.add(this.dots); }
     for (const spot of SPOTS[id] ?? []) { let t: THREE.Object3D | undefined; if (spot.mesh) { t = m[spot.mesh]; if (t) this.presses[spot.key] = { mesh: [t], z: t.position.z, down: false, depth: 0.09 }; } else { const [w, h, d] = spot.size!; t = new THREE.Mesh(new THREE.BoxGeometry(w * MM, h * MM, d * MM), clear); t.position.set(spot.at![0] * MM, spot.at![1] * MM, spot.at![2] * MM); inside.add(t); } if (t) this.grab(t, { kind: "key", key: spot.key }); }
     const wheel = WHEEL[id]; if (wheel && m[wheel]) { const w = m[wheel]!; if (id === "dial-v11") { this.turns.wheel = pivot([w], [0, 0, 0]); } else { const bb = w.geometry.boundingBox!.clone().getCenter(new THREE.Vector3()).multiplyScalar(w.scale.x / MM); this.turns.wheel = pivot([w], [bb.x, bb.y, 0]); } this.grab(w, { kind: "wheel" }); }
-    if (kind === "led" || kind === "none") { const l = halo(2.6), core = halo(0.9); l.position.set(0, 0, b[5] * MM + 0.04); core.position.set(0, 0, b[5] * MM + 0.06); this.lights.push(l, core); inside.add(l, core); }
-    this.unit(id, m, inside);
+    if (kind === "led" || kind === "none") { const l = halo(2.6), core = halo(0.9), y = (SPOTS[id]?.[0]?.at?.[1] ?? 0) * MM; l.position.set(0, y, b[5] * MM + 0.04); core.position.set(0, y, b[5] * MM + 0.06); this.lights.push(l, core); inside.add(l, core); }
+    this.unit(id, m, inside); const stand = STANDS[id]; if (stand) this.stand(stand);
+  }
+  /** A prop behind a thing that leans back, or a panel on four legs with a hole in it. */
+  private stand(s: Stand) {
+    const wood = new THREE.MeshStandardMaterial({ color: "#f0d9a8", roughness: 0.7 }), put = (m: THREE.Mesh) => { m.castShadow = m.receiveShadow = true; this.seat.add(m); this.grab(m, { kind: "body" }); };
+    if (s.lean) { const a = (this.lean = (s.lean * Math.PI) / 180), [w, h] = this.half; this.raised = h * Math.sin(a); this.tilt.rotation.x = a - Math.PI / 2; const up = h * 0.78, y = this.raised + up * Math.sin(a) - 0.12, z = -up * Math.cos(a), prop = box(w * 1.1, y, 0.3, wood, 0, y / 2, z - 0.1, 0.05); put(prop); this.half[1] = h * Math.cos(a) + 0.1; }
+    if (s.panel) {
+      const p = s.panel, top = (s.lift + p.z) * MM, w = (p.w / 2) * MM, h = (p.h / 2) * MM, r = 0.5, o = new THREE.Shape(); this.raised = s.lift * MM; o.moveTo(-w + r, -h); o.lineTo(w - r, -h); o.quadraticCurveTo(w, -h, w, -h + r); o.lineTo(w, h - r); o.quadraticCurveTo(w, h, w - r, h); o.lineTo(-w + r, h); o.quadraticCurveTo(-w, h, -w, h - r); o.lineTo(-w, -h + r); o.quadraticCurveTo(-w, -h, -w + r, -h);
+      const hole = new THREE.Path(); if (typeof p.hole === "number") hole.absarc(0, 0, (p.hole / 2) * MM, 0, Math.PI * 2, true); else { const [a, b] = [(p.hole[0] / 2) * MM, (p.hole[1] / 2) * MM]; hole.moveTo(-a, -b); hole.lineTo(-a, b); hole.lineTo(a, b); hole.lineTo(a, -b); hole.lineTo(-a, -b); } o.holes.push(hole);
+      const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(o, { depth: 0.24, bevelEnabled: false, curveSegments: 40 }), wood); plate.rotation.x = -Math.PI / 2; plate.position.y = top - 0.24; put(plate); for (const x of [-1, 1]) for (const z of [-1, 1]) put(box(0.42, top - 0.24, 0.42, wood, x * (w - 0.34), (top - 0.24) / 2, z * (h - 0.34), 0.08)); this.half[0] = w; this.half[1] = h;
+    }
+    this.tilt.position.y = this.raised;
   }
   private grab(o: THREE.Object3D, h: Handle) { o.userData.thing = this; o.userData.handle = h; this.grabs.push(o); }
   private unit(id: string, m: Record<string, THREE.Mesh>, inside: THREE.Group) {
@@ -75,7 +86,7 @@ export class Thing {
   setPlace(p: Place, now = false) { this.goal = { x: p[0], z: p[1], turn: (p[2] * Math.PI) / 180 }; if (now) { this.root.position.set(p[0], 0, p[1]); this.root.rotation.y = this.goal.turn; } }
   hold(key: string, down: boolean) { const p = this.presses[key]; if (p) p.down = down; }
   /** Settings that somebody made, shown on the part itself. */
-  world(kind: string, value: unknown) { if (kind === "slider" && this.turns.knob) this.want[0] = -(value as number); else if (kind === "dial" && this.turns.knob) this.want[0] = -(value as number) * (Math.PI / 15); else if (kind === "stick") this.stick = value as [number, number]; else if (kind === "tilt") { const [x, y] = value as [number, number]; this.model.root.parent!.rotation.set(-Math.PI / 2 + (y * Math.PI) / 180, (x * Math.PI) / 180, 0); this.lifted = Math.max(this.lifted, Math.abs(x) + Math.abs(y) > 1 ? this.half[1] * 0.75 * Math.min(1, (Math.abs(x) + Math.abs(y)) / 60) : 0); } }
+  world(kind: string, value: unknown) { if (kind === "slider" && this.turns.knob) this.want[0] = -(value as number); else if (kind === "dial" && this.turns.knob) this.want[0] = -(value as number) * (Math.PI / 15); else if (kind === "stick") this.stick = value as [number, number]; else if (kind === "tilt") { const [x, y] = value as [number, number]; this.model.root.parent!.rotation.set(this.lean - Math.PI / 2 + (y * Math.PI) / 180, (x * Math.PI) / 180, 0); this.lifted = Math.max(this.lifted, Math.abs(x) + Math.abs(y) > 1 ? this.half[1] * 0.75 * Math.min(1, (Math.abs(x) + Math.abs(y)) / 60) : 0); } }
   wheel(steps: number) { this.want[1] = (this.want[1] ?? 0) - steps * (Math.PI / 12); }
   light(rgb: number) { this.lights.forEach((l, i) => lamp(l, rgb, i ? 1.6 : 0.9)); if (!this.pool && rgb) { this.pool = halo(9); this.pool.rotation.x = -Math.PI / 2; this.pool.position.y = 0.03; this.root.add(this.pool); } if (this.pool) lamp(this.pool, rgb, 0.4); }
   shown(s: Shown | undefined) {
@@ -88,7 +99,7 @@ export class Thing {
   /** Returns true while something moves. */
   step(dt: number, time: number): boolean {
     let moving = false; const ease = (a: number, b: number, k: number) => { const d = b - a; if (Math.abs(d) < 0.0008) return b; moving = true; return a + d * (1 - Math.exp(-dt * k)); }, r = this.root;
-    r.position.x = ease(r.position.x, this.goal.x, 22); r.position.z = ease(r.position.z, this.goal.z, 22); r.rotation.y = ease(r.rotation.y, this.goal.turn, 14); if (this.hop > 0) { this.hop = Math.max(0, this.hop - dt * 2.6); moving = true; } r.position.y = ease(r.position.y, this.lifted, 16); this.tilt.position.y = Math.sin(this.hop * Math.PI) * 0.5;
+    r.position.x = ease(r.position.x, this.goal.x, 22); r.position.z = ease(r.position.z, this.goal.z, 22); r.rotation.y = ease(r.rotation.y, this.goal.turn, 14); if (this.hop > 0) { this.hop = Math.max(0, this.hop - dt * 2.6); moving = true; } r.position.y = ease(r.position.y, this.lifted, 16); const up = Math.sin(this.hop * Math.PI) * 0.5; this.tilt.position.y = this.raised + up; this.seat.position.y = up;
     for (const p of Object.values(this.presses)) { const z = ease(p.mesh[0]!.userData.z ?? 0, p.down ? -p.depth : 0, 40); for (const m of p.mesh) { m.userData.z0 ??= m.position.z; m.userData.z = z; m.position.z = m.userData.z0 + z; } }
     if (this.turns.knob && this.want[0] !== undefined) this.turns.knob.rotation.z = ease(this.turns.knob.rotation.z, this.want[0], 26); if (this.turns.wheel && this.want[1] !== undefined) this.turns.wheel.rotation.z = ease(this.turns.wheel.rotation.z, this.want[1], 20); if (this.turns.roll && this.want[2] !== undefined) this.turns.roll.rotation.z = ease(this.turns.roll.rotation.z, this.want[2], 30);
     if (this.turns.stick) { const s = this.turns.stick.rotation; s.y = ease(s.y, this.stick[0] * 0.42, 30); s.x = ease(s.x, -this.stick[1] * 0.42, 30); }
@@ -98,7 +109,9 @@ export class Thing {
     return moving;
   }
   /** A socket of the model in the room. */
-  end(n: number): End { const p = this.model.plugs[Math.min(n, this.model.plugs.length - 1)]!; this.root.updateMatrixWorld(); return { at: this.model.root.localToWorld(new THREE.Vector3(p.at[0] * MM, p.at[1] * MM, p.at[2] * MM)), out: new THREE.Vector3(...p.out).transformDirection(this.model.root.matrixWorld) }; }
+  end(n: number): End { const p = this.model.plugs[Math.min(n, this.model.plugs.length - 1)]!; this.root.updateMatrixWorld(); return { at: this.model.root.localToWorld(new THREE.Vector3(p.at[0] * MM, p.at[1] * MM, p.at[2] * MM)), out: new THREE.Vector3(...p.out).transformDirection(this.model.root.matrixWorld), along: new THREE.Vector3(...p.along).transformDirection(this.model.root.matrixWorld), bare: p.bare, ...(p.out[2] > 0 && { over: (way: THREE.Vector3) => this.edge(p.at, way) }) }; }
+  /** From a place on the model to the board's edge, in a direction of the room (centimetres). */
+  private edge(at: readonly number[], way: THREE.Vector3): number { const d = way.clone().transformDirection(this.model.root.matrixWorld.clone().invert()), b = this.model.box, to = (p: number, v: number, lo: number, hi: number) => (Math.abs(v) < 1e-3 ? Infinity : ((v > 0 ? hi : lo) - p) / v); return Math.max(0, Math.min(to(at[0]!, d.x, b[0], b[3]), to(at[1]!, d.y, b[1], b[4])) * MM); }
   dispose() { this.root.removeFromParent(); }
 }
 
@@ -111,7 +124,7 @@ export function badge(letter: string, tone: "ok" | "no" | "free"): THREE.Sprite 
 // ---- toys ---------------------------------------------------------------------
 export type ToyKind = "duck" | "candle" | "ice" | "lamp";
 export class Toy {
-  readonly root = new THREE.Group(); on = true; goal = { x: 0, z: 0 }; lifted = 0; moved = -99; private flame?: THREE.Mesh; private glow?: THREE.Mesh; readonly name: string; readonly line: string;
+  readonly root = new THREE.Group(); on = true; goal = { x: 0, z: 0 }; /** looks to the right: it stands left of what it looks at */ back = false; lifted = 0; moved = -99; private flame?: THREE.Mesh; private glow?: THREE.Mesh; readonly name: string; readonly line: string;
   constructor(readonly kind: ToyKind, x: number, z: number) {
     const m = (color: string, more: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, ...more }), add = (g: THREE.BufferGeometry, mt: THREE.Material, px: number, py: number, pz: number, s?: [number, number, number], rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(g, mt); o.position.set(px, py, pz); if (s) o.scale.set(...s); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; this.root.add(o); return o; };
     if (kind === "duck") { const y = m("#ffcf2e", { roughness: 0.35 }), o = m("#ff7a2f"), k = m("#1d1b16", { roughness: 0.15 }); add(new THREE.SphereGeometry(1.6, 32, 24), y, 0, 1.25, 0, [1.22, 0.8, 1]); add(new THREE.ConeGeometry(0.75, 1.5, 24), y, 1.75, 1.95, 0, undefined, 0, 0, -0.95); add(new THREE.SphereGeometry(1.08, 32, 24), y, -1.05, 2.95, 0); add(new THREE.SphereGeometry(0.5, 20, 14), o, -2.05, 2.75, 0, [1, 0.42, 0.95]); for (const s of [-1, 1]) { add(new THREE.SphereGeometry(0.16, 14, 12), k, -1.8, 3.25, s * 0.55); add(new THREE.SphereGeometry(0.85, 20, 16), y, 0.3, 1.5, s * 1.35, [1.2, 0.7, 0.45]); } this.name = "Rubber duck"; this.line = "Distance and motion sensors see it. Drag it about"; }
@@ -123,7 +136,7 @@ export class Toy {
   readonly proxy: THREE.Mesh;
   click() { if (this.kind === "ice" || this.kind === "duck") return; this.on = !this.on; if (this.flame) this.flame.visible = this.kind === "candle" ? this.on : true; if (this.kind === "lamp") ((this.flame!.material as THREE.MeshBasicMaterial).color.set(this.on ? "#fff0c0" : "#8a8474")); if (this.glow) this.glow.visible = this.on; }
   step(dt: number, time: number, camera: THREE.Camera): boolean {
-    let moving = false; const e = (a: number, b: number, k: number) => { if (Math.abs(b - a) < 0.001) return b; moving = true; return a + (b - a) * (1 - Math.exp(-dt * k)); }, p = this.root.position, dx = this.goal.x - p.x; p.x = e(p.x, this.goal.x, 20); p.z = e(p.z, this.goal.z, 20); p.y = e(p.y, this.lifted, 16); this.root.rotation.z = e(this.root.rotation.z, this.lifted ? THREE.MathUtils.clamp(-dx * 0.05, -0.3, 0.3) : 0, 12);
+    let moving = false; const e = (a: number, b: number, k: number) => { if (Math.abs(b - a) < 0.001) return b; moving = true; return a + (b - a) * (1 - Math.exp(-dt * k)); }, p = this.root.position, dx = this.goal.x - p.x; p.x = e(p.x, this.goal.x, 20); p.z = e(p.z, this.goal.z, 20); p.y = e(p.y, this.lifted, 16); if (this.kind === "duck") this.root.rotation.y = e(this.root.rotation.y, this.back ? Math.PI : 0, 9); this.root.rotation.z = e(this.root.rotation.z, this.lifted ? THREE.MathUtils.clamp(-dx * 0.05, -0.3, 0.3) * (this.back ? -1 : 1) : 0, 12);
     if (this.kind === "candle" && this.on) { const f = 1 + Math.sin(time * 11) * 0.06 + Math.sin(time * 17.3) * 0.05; this.flame!.scale.set(0.8 / f, 1.9 * f, 0.8 / f); this.glow!.quaternion.copy(camera.quaternion); }
     return moving;
   }

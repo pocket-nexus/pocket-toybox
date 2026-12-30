@@ -82,7 +82,7 @@ export const PRODUCTS: readonly Product[] = [
   board("stopwatch", "C152", "StopWatch", "stick", "A round AMOLED for the wrist", "core/StopWatch", host(S3, { ...lcd(466, 466, 1, true), kind: "oled" }, [grove("A", 10, 11, true)], [A, B], { touch: true, ...S3R, target: "m5stack-stopwatch" })),
 
   board("atom-lite", "C008", "ATOM Lite", "atom", "One button, one light", "core/ATOM%20Lite", host("ESP32", LED, [grove("A", 26, 32, true)], [BTN])),
-  board("atom-matrix-v11", "C008-B-V11", "ATOM Matrix v1.1", "atom", "Twenty-five lights", "core/ATOM%20Matrix%20v1.1", host("ESP32", { kind: "matrix", width: 5, height: 5, density: 1 }, [grove("A", 26, 32, true)], [BTN])),
+  board("atom-matrix-v11", "C008-B-V11", "ATOM Matrix v1.1", "atom", "Twenty-five lights", "core/Atom-Matrix_v1.1", host("ESP32", { kind: "matrix", width: 5, height: 5, density: 1 }, [grove("A", 26, 32, true)], [BTN])),
   board("atoms3", "C123", "AtomS3", "atom", "The screen is the button", "core/AtomS3", host(S3, lcd(128, 128), [grove("A", 2, 1, true)], [BTN], { hz: 30, target: "m5stack-atoms3" })),
   board("atoms3-lite", "C124", "AtomS3 Lite", "atom", "White, small, no screen", "core/AtomS3%20Lite", host(S3, LED, [grove("A", 2, 1, true)], [BTN])),
   board("atoms3r", "C126", "AtomS3R", "atom", "AtomS3 with room for JavaScript", "core/AtomS3R", host(S3, lcd(128, 128), [grove("A", 2, 1, true)], [BTN], { ...S3R, hz: 30, target: "m5stack-atoms3r" })),
@@ -95,8 +95,8 @@ export const PRODUCTS: readonly Product[] = [
   board("cardputer-v11", "K132-V11", "Cardputer v1.1", "tool", "A computer the size of a card", "core/Cardputer_V1.1", host(S3, lcd(240, 135), [grove("A", 2, 1, true)], [], { keyboard: true })),
   board("cardputer-adv", "K132-Adv", "Cardputer Adv", "tool", "The card, advanced", "core/Cardputer-Adv", host(S3, lcd(240, 135), [grove("A", 2, 1, true)], [], { keyboard: true })),
   board("dial-v11", "K130-V11", "Dial v1.1", "tool", "A round screen inside a knob", "core/M5Dial%20V1.1", host(S3, lcd(240, 240, 1, true), [grove("A", 13, 15, true), grove("B", 2, 1, true)], [BTN], { touch: true, dial: true })),
-  board("dinmeter-v11", "K134-V11", "DinMeter v1.1", "tool", "For the front of a machine", "core/M5DinMeter%20v1.1", host(S3, lcd(135, 240), [grove("A", 13, 15, true), grove("B", 2, 1, true)], [BTN], { dial: true })),
-  board("capsule-v11", "K129-V11", "Capsule v1.1", "tool", "Sleeps, wakes, writes it down", "core/M5Capsule%20v1.1", host(S3, LED, [grove("A", 13, 15, true)], [BTN])),
+  board("dinmeter-v11", "K134-V11", "DinMeter v1.1", "tool", "For the front of a machine", "core/DinMeter_v1.1", host(S3, lcd(240, 135), [grove("A", 13, 15, true), grove("B", 2, 1, true)], [BTN], { dial: true })),
+  board("capsule-v11", "K129-V11", "Capsule v1.1", "tool", "Sleeps, wakes, writes it down", "core/Capsule_v1.1", host(S3, LED, [grove("A", 13, 15, true)], [BTN])),
   board("vameter", "K136", "VAMeter", "tool", "Volts and amperes", "core/VAMeter", host(S3, lcd(240, 240), [grove("A", 8, 9, true)], [BTN], { dial: true })),
   board("stamplc", "K141", "StamPLC", "tool", "Runs the factory", "core/StamPLC", host(S3, lcd(240, 135), [grove("A", 2, 1, true), grove("C", 5, 4, true)], [A, B, C])),
 
@@ -111,7 +111,7 @@ export const PRODUCTS: readonly Product[] = [
   unit("co2l", "U104", "CO2L", "Is it stuffy in here?", "unit/co2l", "A", "i2c", "air"),
   unit("tof", "U010", "ToF", "Light there and back: 2 m", "unit/TOF", "A", "i2c", "tof"),
   unit("tof4m", "U172", "ToF4M", "Light there and back: 4 m", "unit/Unit-ToF4M", "A", "i2c", "tof"),
-  unit("ultrasonic-i2c", "U098-B1", "Ultrasonic-I2C", "Measures like a bat", "unit/UNIT%20ULTRASONIC-IIC", "A", "i2c", "sonar"),
+  unit("ultrasonic-i2c", "U098-B1", "Ultrasonic-I2C", "Measures like a bat", "unit/Unit_Ultrasonic-I2C", "A", "i2c", "sonar"),
   unit("mini-imu", "U095", "Mini IMU", "Knows which way is up", "unit/imu", "A", "i2c", "imu"),
   unit("color", "U009", "Color", "Names a colour", "unit/color", "A", "i2c", "color"),
   unit("pir", "U004", "PIR", "Somebody there?", "unit/pir", "B", "gpio", "pir"),
@@ -124,17 +124,17 @@ export const PRODUCTS: readonly Product[] = [
   unit("joystick2", "U024-V2", "Joystick2", "Up, down, everywhere", "unit/Unit-JoyStick2", "A", "i2c", "stick"),
   unit("relay", "U023", "Relay", "Clack.", "unit/relay", "B", "gpio", "relay"),
   unit("buzzer", "U132", "Buzzer", "Beep.", "unit/buzzer", "B", "pwm", "buzzer"),
-  unit("fan", "U063", "Fan", "A small breeze", "unit/fan", "B", "pwm", "fan"),
+  unit("fan", "U063", "Fan", "A small breeze", "unit/Unit_Fan", "B", "pwm", "fan"),
   unit("oled", "U119", "OLED", "128 by 64 white dots", "unit/oled", "A", "i2c", "oled"),
   unit("lcd", "U120", "LCD", "A second screen", "unit/lcd", "A", "i2c", "lcd"),
   unit("8servos", "U165", "8Servos", "Eight arms", "unit/8Servos%20Unit", "A", "i2c", "servos"),
-  unit("hbridge-v11", "U160-V11", "HBridge v1.1", "Forwards, backwards", "unit/Unit-Hbridge%20v1.1", "A", "i2c", "motor"),
+  unit("hbridge-v11", "U160-V11", "HBridge v1.1", "Forwards, backwards", "unit/Unit_HBridge_v1.1", "A", "i2c", "motor"),
   unit("roller485-lite", "U182-Lite", "Roller485 Lite", "A motor that knows its angle", "unit/Unit-Roller485%20Lite", "A", "i2c", "roller"),
   unit("hub", "U006", "Hub", "One port becomes three", "unit/hub", "A", "none", "hub", ["1", "2", "3"]),
   unit("pahub-v21", "U040-B-V21", "PaHub v2.1", "Six ports that do not quarrel", "unit/Unit-PaHub%20v2.1", "A", "i2c", "pahub", ["0", "1", "2", "3", "4", "5"]),
 
   { id: "atomic-battery-base", sku: "A151", name: "Atomic Battery Base", group: "base", line: "Cuts the cord", base: true, docs: D + "atom/Atomic_Battery_Base" },
-  { id: "atomic-voice-base", sku: "A149", name: "Atomic Voice Base", group: "base", line: "A mouth and an ear", base: true, docs: D + "atom/Atomic%20Voice%20Base" },
+  { id: "atomic-voice-base", sku: "A149", name: "Atomic Voice Base", group: "base", line: "A mouth and an ear", base: true, docs: D + "atom/Atomic_Voice_Base" },
 ];
 const BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
 export const product = (id: string): Product => { const p = BY_ID.get(id); if (!p) throw new Error(`no product ${id}`); return p; };

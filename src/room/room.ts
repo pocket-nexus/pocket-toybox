@@ -18,9 +18,9 @@ export const [hover, setHover] = createSignal<{ title: string; line: string; x: 
 export const [view, setView] = createSignal<View>("all");
 interface Flight { model: THREE.Group; from: THREE.Vector3; fromQ: THREE.Quaternion; fromS: number; to: THREE.Vector3; t: number; long: number; done(): void }
 interface Hold { move(e: PointerEvent): void; up(e: PointerEvent, still: boolean): void }
-/** A plugged unit turns its socket to where its cable comes from. The ones that are read, or have a left and a right, stay straight. */
+/** A plugged unit turns its socket to where its cable comes from. The ones that are read, or have a left and a right, stay straight; a hub in front of its board looks back at it. */
 const STRAIGHT = /oled|lcd|joystick|hub|8servos|imu|roller|hbridge/;
-const facing = (id: string, at: Place, from: Place): Place => [at[0], at[1], STRAIGHT.test(id) ? 0 : THREE.MathUtils.clamp((from[0] - at[0]) * 22, -76, 76)];
+const facing = (id: string, at: Place, from: Place): Place => [at[0], at[1], /pahub/.test(id) && at[1] > from[1] + 3 ? 180 : STRAIGHT.test(id) ? 0 : THREE.MathUtils.clamp((from[0] - at[0]) * 22, -76, 76)];
 const V = THREE.Vector3, flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
 
 export class Room {
@@ -117,7 +117,7 @@ export class Room {
 
   /** Puts the toy that a gadget's sensor waits for beside it: near enough to grab, too far to be felt. */
   bring(g: Gadget) {
-    for (const p of parts(g)) { const n = /tof|ultrasonic|pir/.test(p.product) ? 2 : /env|co2l/.test(p.product) ? 1 : undefined, at = g.places[p.id]; if (n === undefined || !at) continue; const o = this.toys[n]!, far = n === 2 ? 10 : 13.5; o.goal = { x: Math.min(50, at[0] + far), z: Math.min(22, at[1] + (n === 2 ? 1 : 3)) }; this.poke(true); }
+    for (const p of parts(g)) { const n = /tof|ultrasonic|pir/.test(p.product) ? 2 : /env|co2l/.test(p.product) ? 1 : undefined, at = g.places[p.id]; if (n === undefined || !at) continue; const o = this.toys[n]!, far = (n === 2 ? 10 : 13.5) * (at[0] < g.at[0] - 1 ? -1 : 1); o.back = far < 0; o.goal = { x: THREE.MathUtils.clamp(at[0] + far, -50, 50), z: Math.min(22, at[1] + (n === 2 ? 1 : 3)) }; this.poke(true); }
   }
 
   // ---- camera ---------------------------------------------------------------------------

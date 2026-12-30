@@ -47,8 +47,11 @@ bun tools/serve.ts          # http://localhost:4173
 bun test tests              # boards, parts, wiring, recipes, chips, USB
 bun tests/page.ts           # the built site, with a real mouse in Chrome
 bun tools/lab.ts cores3 unit-env-iii unit-fan --shot out.png
+bun tools/sides.ts sides tab5 # six sides of a product with its sockets, in millimetres
 bunx wrangler deploy
 ```
+
+Where a board has its sockets is measured on M5Stack's photographs and drawings and stands in `src/catalog/shapes.ts`. Is one in the wrong place? Compare the six sides with the real thing, and open an issue.
 
 The site builds without firmware too; then "Put it on a real one" has nothing to write. `bun tools/firmware.ts` builds the runtimes, and needs ESP-IDF 6 and Espressif's Rust toolchain. The built ones are attached to the [releases](https://github.com/pocket-nexus/pocket-toybox/releases): unpack them into `.build/firmware`.
 

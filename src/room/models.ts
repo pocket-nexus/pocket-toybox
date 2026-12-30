@@ -5,7 +5,7 @@ import { product } from "../catalog/products.ts";
 import { plugsOf, screenRect, type Plug, type Rect } from "../catalog/shapes.ts";
 
 type Six = [number, number, number, number, number, number];
-interface Entry { scale: number; box: Six; parts: { name: string; count: number; indices: number; box: Six; color: number[]; v: [number, number]; i: [number, number] }[]; sockets: { box: number[]; out: string }[] }
+interface Entry { scale: number; box: Six; parts: { name: string; count: number; indices: number; box: Six; color: number[]; v: [number, number]; i: [number, number] }[]; sockets: { box: number[]; out: number[] }[] }
 export interface Model { root: THREE.Group; /** meshes that move or light up, by name */ live: Record<string, THREE.Mesh>; box: Six; plugs: Plug[]; screen?: Rect }
 
 export const MM = 0.1;
@@ -37,7 +37,19 @@ export function makeModel(id: string): Model {
   });
   const s = product(id).host?.screen, face = e.parts.find((p) => p.name === "lcd") ?? e.parts.find((p) => p.name === "epd2") ?? e.parts.find((p) => p.name === "glass") ?? (s?.kind === "matrix" ? e.parts.find((p) => p.name === "led") : undefined);
   if (face && s && s.width > 1) screen = screenRect(id, face.box, s.width, s.height); else if (face && product(id).unit && face.name === "glass") screen = screenRect(id, face.box, id === "unit-oled" ? 64 : 135, id === "unit-oled" ? 128 : 240);
-  return { root, live, box: e.box, plugs: plugsOf(id, e.box, e.sockets), screen };
+  const plugs = plugsOf(id, e.sockets); for (const p of plugs) if (p.shell) root.add(socket(p));
+  return { root, live, box: e.box, plugs, screen };
+}
+/** The housing of a socket that the model leaves out: a frame, its dark inside, four pins. The mouth lies in the board's face. */
+const housings = new Map<string, THREE.BufferGeometry>(), pinned = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+function socket(p: Plug): THREE.Mesh {
+  const shell = p.shell!; let g = housings.get(shell);
+  if (!g) {
+    const parts: [number, number, number, number, number, number, string][] = [[1, 0.09, 0.12, 0, 0.205, 0, shell], [1, 0.09, 0.12, 0, -0.205, 0, shell], [0.09, 0.5, 0.12, 0.455, 0, 0, shell], [0.09, 0.5, 0.12, -0.455, 0, 0, shell], [0.9, 0.42, 0.02, 0, 0, 0.02, "#17181b"], ...[-0.3, -0.1, 0.1, 0.3].map((x) => [0.05, 0.05, 0.05, x, 0, 0.045, "#d8d4c6"] as [number, number, number, number, number, number, string])], pos: number[] = [], nor: number[] = [], col: number[] = [];
+    for (const [w, h, d, x, y, z, c] of parts) { const b = new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(), rgb = new THREE.Color(c).toArray(); pos.push(...b.getAttribute("position").array); nor.push(...b.getAttribute("normal").array); for (let i = 0; i < b.getAttribute("position").count; i++) col.push(...rgb); }
+    g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); housings.set(shell, g);
+  }
+  const m = new THREE.Mesh(g, pinned), out = new THREE.Vector3(...p.out), along = new THREE.Vector3(...p.along); m.position.set(...p.at).multiplyScalar(MM); m.scale.setScalar(p.size ?? 1); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, new THREE.Vector3().crossVectors(out, along), out)); m.receiveShadow = true; m.name = "socket"; return m;
 }
 /** Moves a mesh's origin, so that it turns about a point of the model (millimetres). */
 export function pivot(mesh: THREE.Object3D[], at: [number, number, number]): THREE.Group {

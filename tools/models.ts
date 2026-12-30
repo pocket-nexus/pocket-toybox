@@ -12,6 +12,11 @@ const dir = Bun.argv[2]; if (!dir) throw new Error("usage: bun tools/models.ts <
 await MeshoptEncoder.ready;
 /** Parts that the scene moves or paints. The second body of the Dial is its inside: the ring turns. */
 const LIVE: Record<string, string[]> = { "*": ["knob", "mark", "shaft", "top", "cap", "stem", "blue", "red", "glass", "lcd", "epd2", "led", "post", "lens"], "dial-v11": ["body1"], "dinmeter-v11": ["body3"], "vameter": ["body3"], "unit-joystick2": ["body2"], "unit-roller485-lite": ["body2"], "sticks3": ["body2"], "stopwatch": ["body2", "body3"] };
+/** Degrees that a shell turns, so that on all of them the top of the picture (or of the writing) is +y. Found by laying
+ * tools/sides.ts beside M5Stack's own photographs: the USB side of a CoreS3 is its left, not its bottom. */
+const TURN: Record<string, 90 | -90 | 180> = { "cores3": -90, "cores3-se": -90, "cores3-lite": -90, "stopwatch": 90, "dinmeter-v11": -90, "capsule-v11": 180, "unit-roller485-lite": 90 };
+// The AtomS3U's file has its USB plug, which somebody added to the shell, in the opening of the Grove socket: it goes to the other end.
+const turned = (deg: number, x: number, y: number): [number, number] => (deg === 90 ? [-y, x] : deg === -90 ? [y, -x] : deg === 180 ? [-x, -y] : [x, y]);
 interface Mesh { name: string; color: number[]; pos: number[]; tri: number[] }
 type Box = [number, number, number, number, number, number];
 const linear = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
@@ -46,10 +51,12 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".3mf")).sort()) {
   for (const [, head, body] of xml.matchAll(/<object ([^>]*)>(.*?)<\/object>/gs)) {
     if (!body!.includes("<vertex")) continue;
     const label = /name="([^"]*)"/.exec(head!)?.[1] ?? "", own = /の形 (\d+)/.exec(label), name = own ? `body${own[1]}` : label.split(" ").at(-1)!;
-    const pos = [...body!.matchAll(/<vertex x="([^"]*)" y="([^"]*)" z="([^"]*)"/g)].flatMap((v) => [+v[1]!, +v[2]!, +v[3]!]), tri = [...body!.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)].flatMap((t) => [+t[1]!, +t[2]!, +t[3]!]);
+    const turn = (TURN[id] ?? 0) + (id === "atoms3u" && /^(plug|tongue)$/.test(name) ? 180 : 0), pos = [...body!.matchAll(/<vertex x="([^"]*)" y="([^"]*)" z="([^"]*)"/g)].flatMap((v) => [...turned(turn, +v[1]!, +v[2]!), +v[3]!]), tri = [...body!.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)].flatMap((t) => [+t[1]!, +t[2]!, +t[3]!]);
     if (/<triangle [^>]*pid=/.test(body!)) console.warn(`${id}/${name}: colours of single triangles are not read`);
     meshes.push({ name, color: palette[+(/pindex="(\d+)"/.exec(head!)?.[1] ?? 0)]!, pos, tri });
   }
+  // The PaHub's two upper sockets lie across, not along (M5Stack's photograph).
+  if (id === "unit-pahub-v21") for (const m of meshes) { const b = boxOf(m.pos); if (m.name !== "grove" || b[1] < 10) continue; const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, to = Math.sign(cx) * 5.1; for (let i = 0; i < m.pos.length; i += 3) { const [x, y] = turned(90, m.pos[i]! - cx, m.pos[i + 1]! - cy); m.pos[i] = x + to; m.pos[i + 1] = y + 16.8; } }
   const live = new Set([...LIVE["*"]!, ...(LIVE[id] ?? [])]), groups = new Map<string, Mesh[]>();
   for (const m of meshes) { const g = live.has(m.name) ? m.name : "case"; (groups.get(g) ?? groups.set(g, []).get(g)!).push(m); }
   const whole = boxOf(meshes.flatMap((m) => m.pos)), scale = Math.max(...whole.map(Math.abs)) / 32767;
@@ -62,8 +69,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".3mf")).sort()) {
     triangles += indices.length / 3;
     return { name, count, indices: indices.length, box: boxOf(list.flatMap((m) => m.pos)), color: list[0]!.color, v: put(MeshoptEncoder.encodeVertexBuffer(new Uint8Array(data), count, 16)), i: put(MeshoptEncoder.encodeIndexBuffer(new Uint8Array(indices.buffer), indices.length, 4)) };
   });
-  // Sockets: a lying one opens to the front (NanoC6: to the right), a standing one upwards.
-  const sockets = meshes.filter((m) => m.name === "grove").map((m) => ({ box: boxOf(m.pos), out: m.tri.length / 3 === 60 ? "up" : id === "nanoc6" ? "right" : "front" }));
+  // Sockets: in the files a lying one opens to the front (NanoC6: to the right), a standing one upwards.
+  const sockets = meshes.filter((m) => m.name === "grove").map((m) => ({ box: boxOf(m.pos), out: m.tri.length / 3 === 60 ? [0, 0, 1] : [...turned(TURN[id] ?? 0, ...(id === "nanoc6" ? [1, 0] : [0, -1]) as [number, number]), 0].map((v) => v + 0) }));
   index[id] = { scale, box: whole, parts, sockets };
 }
 const missing = PRODUCTS.filter((p) => !(p.id in index)); if (missing.length) throw new Error(`no model of ${missing.map((p) => p.id)}`);
